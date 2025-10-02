@@ -88,32 +88,32 @@ exchange = [
 ]
    
 # --- helper cek pair di exchange ---
-# def check_pair(exchange, symbol):
-#     try:
-#         if exchange == "BINANCE":
-#             url = f"https://api.binance.com/api/v3/exchangeInfo?symbol={symbol.upper()}"
-#             resp = requests.get(url, timeout=5).json()
-#             return "symbols" in resp
+def check_pair(exchange, symbol):
+    try:
+        if exchange == "BINANCE":
+            url = f"https://api.binance.com/api/v3/exchangeInfo?symbol={symbol.upper()}"
+            resp = requests.get(url, timeout=5).json()
+            return "symbols" in resp
 
-#         elif exchange == "MEXC":
-#             url = f"https://api.mexc.com/api/v3/exchangeInfo?symbol={symbol.upper()}"
-#             resp = requests.get(url, timeout=5).json()
-#             return "symbols" in resp
+        elif exchange == "MEXC":
+            url = f"https://api.mexc.com/api/v3/exchangeInfo?symbol={symbol.upper()}"
+            resp = requests.get(url, timeout=5).json()
+            return "symbols" in resp
 
-#         elif exchange == "KUCOIN":
-#             url = f"https://api.kucoin.com/api/v1/symbols"
-#             resp = requests.get(url, timeout=5).json()
-#             return any(s["symbol"] == symbol.upper() for s in resp.get("data", []))
+        elif exchange == "KUCOIN":
+            url = f"https://api.kucoin.com/api/v1/symbols"
+            resp = requests.get(url, timeout=5).json()
+            return any(s["symbol"] == symbol.upper() for s in resp.get("data", []))
 
-#         elif exchange == "INDODAX":
-#             url = f"https://indodax.com/api/pairs"
-#             resp = requests.get(url, timeout=5).json()
-#             return any(p["symbol"] == symbol.lower() for p in resp)
+        elif exchange == "INDODAX":
+            url = f"https://indodax.com/api/pairs"
+            resp = requests.get(url, timeout=5).json()
+            return any(p["symbol"] == symbol.lower() for p in resp)
 
-#         # fallback: dianggap tidak bisa dicek
-#         return True
-#     except:
-#         return False
+        # fallback: dianggap tidak bisa dicek
+        return True
+    except:
+        return False
 
 
 # --- fungsi utama screenshot chart ---
