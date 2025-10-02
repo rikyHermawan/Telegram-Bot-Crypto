@@ -5,7 +5,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 import os, time
 
-TOKEN = "8214145962:AAFXE6XsABpRqiy5RPaex1GnamXkqb-mRNw"
+TOKEN = "8214145962:AAGKrdAGLRJa78TxbqKHX4_zkZ29GEm00yw"
 
 # fungsi format angka
 def fmt(num):
@@ -117,9 +117,13 @@ def check_pair(exchange, symbol):
 
 
 # --- fungsi utama screenshot chart ---
-def get_chart(symbol="BTCUSDT", interval="1D"):
+def get_chart(symbol="BTCUSDT", interval="1D", studies=None):
     with open(CHART_FILE, "r", encoding="utf-8") as f:
         template = f.read()
+
+    studies_js = ""
+    if studies:
+        studies_js = '"studies": [ ' + ", ".join([f'"{s}"' for s in studies]) + ' ],'
 
     for exch in exchange:
         print(f"🔎 Coba {exch}:{symbol.upper()}...")
@@ -133,6 +137,7 @@ def get_chart(symbol="BTCUSDT", interval="1D"):
         content = template.replace("EXCHANGE_PLACEHOLDER", exch)
         content = content.replace("SYMBOL_PLACEHOLDER", symbol.upper())
         content = content.replace("TIMEFRAME_PLACEHOLDER", interval.upper())
+        content = content.replace("STUDIES_PLACEHOLDER", studies_js)
 
         with open(TEMP_FILE, "w", encoding="utf-8") as f:
             f.write(content)
@@ -144,7 +149,7 @@ def get_chart(symbol="BTCUSDT", interval="1D"):
         driver = webdriver.Chrome(options=chrome_options)
 
         driver.get("file://" + TEMP_FILE)
-        time.sleep(6)
+        time.sleep(7)
 
         driver.save_screenshot(OUTPUT_IMG)
         driver.quit()
@@ -154,18 +159,44 @@ def get_chart(symbol="BTCUSDT", interval="1D"):
     return None, None
 
 # Fungsi untuk /chart
+# async def chart(update: Update, context: ContextTypes.DEFAULT_TYPE):
+#     pair = context.args[0] if len(context.args) > 0 else "BTCUSDT"
+#     interval = context.args[1] if len(context.args) > 1 else "1D"
+
+#     img_path, exch = get_chart(pair, interval)
+#     if not img_path:
+#         await update.message.reply_text(f"Gagal memuat chart untuk {pair.upper()} di semua exchange.")
+#         return
+
+#     await update.message.reply_photo(
+#         photo=open(img_path, "rb"),
+#         caption=f"Chart {pair.upper()} (TF: {interval.upper()})\n📊 Sumber: {exch}"
+#     )
+
 async def chart(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pair = context.args[0] if len(context.args) > 0 else "BTCUSDT"
     interval = context.args[1] if len(context.args) > 1 else "1D"
+    indicators = context.args[2:] if len(context.args) > 2 else []  # ambil indikator tambahan
 
-    img_path, exch = get_chart(pair, interval)
+    # mapping indikator → studies TradingView
+    studies_map = {
+        "rsi": "RSI@tv-basicstudies",
+        "macd": "MACD@tv-basicstudies",
+        "bb": "BollingerBandsR@tv-basicstudies",
+        "ema": "MASimple@tv-basicstudies",  # contoh pakai Moving Average
+        "ma": "MASimple@tv-basicstudies"
+    }
+
+    studies = [studies_map.get(ind.lower()) for ind in indicators if ind.lower() in studies_map]
+
+    img_path, exch = get_chart(pair, interval, studies)
     if not img_path:
         await update.message.reply_text(f"Gagal memuat chart untuk {pair.upper()} di semua exchange.")
         return
 
     await update.message.reply_photo(
         photo=open(img_path, "rb"),
-        caption=f"Chart {pair.upper()} (TF: {interval.upper()})\n📊 Sumber: {exch}"
+        caption=f"Chart {pair.upper()} (TF: {interval.upper()})"
     )
 
 
